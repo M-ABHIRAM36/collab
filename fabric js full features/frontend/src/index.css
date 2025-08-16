@@ -1,0 +1,356 @@
+:root {
+  --primary-color: #3498db;
+  --secondary-color: #2ecc71;
+  --accent-color: #e74c3c;
+  --background-color: #f5f5f5;
+  --text-color: #333;
+  --border-color: #ddd;
+  --sidebar-width: 280px;
+  --header-height: 60px;
+  --toolbar-height: 50px;
+  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --border-radius: 4px;
+  --transition-speed: 0.3s;
+  --z-index-base: 1;
+  --z-index-toolbar: 100;
+  --z-index-dropdown: 1000;
+  --z-index-dropdown-backdrop: 900;
+  --z-index-colorpicker: 1500;
+  --z-index-colorpicker-backdrop: 1400;
+  --z-index-modal: 2000;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  line-height: 1.6;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button, .btn {
+  cursor: pointer;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--border-radius);
+  font-size: 14px;
+  transition: background-color var(--transition-speed) ease;
+}
+
+button:hover, .btn:hover {
+  background-color: #2980b9;
+}
+
+button:disabled, .btn:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+input, select, textarea {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  font-size: 14px;
+  transition: border-color var(--transition-speed) ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.card {
+  background-color: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.gap-4 {
+  gap: 16px;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.mt-4 {
+  margin-top: 16px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-sm {
+  font-size: 14px;
+}
+
+.text-lg {
+  font-size: 18px;
+}
+
+.text-xl {
+  font-size: 20px;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.rounded {
+  border-radius: var(--border-radius);
+}
+
+.p-2 {
+  padding: 8px;
+}
+
+.p-4 {
+  padding: 16px;
+}
+
+/* App Layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Improved Dropdown styling */
+.dropdown-container {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color: transparent;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.dropdown-content {
+  position: fixed;
+  top: calc(var(--header-height) + var(--toolbar-height) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: white;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: var(--z-index-dropdown);
+  border-radius: 4px;
+  padding: 5px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.dropdown-item {
+  width: 100%;
+  text-align: left;
+  background-color: transparent;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dropdown-item small {
+  width: 100%;
+  margin-top: 2px;
+  margin-left: 26px;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.dropdown-item.active {
+  background-color: rgba(0, 0, 0, 0.1);
+  color: var(--primary-color);
+}
+
+/* React Icons styling */
+svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Make sure all icons are visible */
+button svg {
+  display: inline-block;
+}
+
+/* Color picker specific styles */
+.sketch-picker {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2) !important;
+  z-index: var(--z-index-colorpicker) !important;
+}
+
+/* Custom stroke styles for preview */
+.stroke-style-preview {
+  width: 100%;
+  height: 2px;
+  background: #000;
+  margin: 2px 0;
+}
+
+.stroke-style-dashed {
+  background: repeating-linear-gradient(
+    to right,
+    #000,
+    #000 10px,
+    transparent 10px,
+    transparent 15px
+  );
+}
+
+.stroke-style-dotted {
+  background: repeating-linear-gradient(
+    to right,
+    #000,
+    #000 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+.stroke-style-dashdot {
+  background: repeating-linear-gradient(
+    to right,
+    #000,
+    #000 10px,
+    transparent 10px,
+    transparent 13px,
+    #000 13px,
+    #000 15px,
+    transparent 15px,
+    transparent 20px
+  );
+}
+
+/* Fix for toolbar height and overflow issues */
+.toolbar-wrapper {
+  position: relative;
+  z-index: var(--z-index-toolbar);
+}
+
+/* Ensure popover covers are below their respective content */
+.popover-cover {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-index-dropdown-backdrop);
+}
+
+/* Custom loading indicator */
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+}
+
+.loading::after {
+  content: "";
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Export button styles */
+.export-item {
+  padding: 10px 12px;
+}
+
+.export-icon {
+  font-size: 18px;
+  margin-right: 8px;
+}
+
+.export-description {
+  opacity: 0.7;
+  font-size: 12px;
+  display: block;
+  margin-top: 2px;
+}
+
+/* Canvas container styles */
+.canvas-container {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  margin: 0 auto;
+} 

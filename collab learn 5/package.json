@@ -1,0 +1,31 @@
+{
+  "name": "collablearn",
+  "version": "1.0.0",
+  "description": "A collaborative code editor web application built with the MERN stack",
+  "scripts": {
+    "start": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm start",
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "collaborative",
+    "code-editor",
+    "mern",
+    "socket.io",
+    "monaco-editor"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "fabric": "^6.6.5",
+    "react": "^18.2.0",
+    "react-dev-utils": "^12.0.1",
+    "react-dom": "^18.2.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "whiteboard-app",
+  "version": "1.0.0",
+  "description": "Whiteboard application with Excalidraw-like features",
+  "main": "index.js",
+  "scripts": {
+    "install:all": "npm install && npm run install:backend && npm run install:frontend",
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "start": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm run dev"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.0"
+  }
+} 

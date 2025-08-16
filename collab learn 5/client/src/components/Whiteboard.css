@@ -1,0 +1,73 @@
+/* Whiteboard container styles */
+.whiteboard-container {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.whiteboard-content {
+  flex: 1;
+  position: relative;
+  height: calc(100vh - 46px);
+  background-color: #121212;
+}
+
+/* Direct styling for the canvas element */
+#fabric-canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Fabric.js generates this container */
+.canvas-container {
+  width: 100% !important;
+  height: 100% !important;
+  position: absolute !important;
+  top: 0;
+  left: 0;
+}
+
+/* Make sure header is fixed height */
+.whiteboard-header {
+  height: 46px;
+  flex-shrink: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Tool buttons */
+.whiteboard-header button {
+  transition: all 0.2s ease;
+  color: white;
+}
+
+.whiteboard-header button:hover {
+  transform: translateY(-1px);
+}
+
+.whiteboard-header button:active {
+  transform: translateY(1px);
+}
+
+/* Loading animation */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Full screen mode height adjustments */
+.full-height-canvas {
+  min-height: 800px;
+  height: 100% !important;
+} 

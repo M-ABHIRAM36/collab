@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excalidraw Board</title>
+    
+    <script>window.EXCALIDRAW_ASSET_PATH = "/";</script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #1e1e1e;
+        }
+        #root {
+            width: 100%;
+            height: 100%;
+        }
+        .excalidraw-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        /* Custom UI Styles */
+        .excalidraw .App-menu_top .buttonList {
+            display: flex;
+            align-items: center;
+        }
+        
+        .excalidraw-custom-button {
+            margin-right: 8px;
+            padding: 6px 12px;
+            background-color: #4a7eff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .excalidraw-custom-button:hover {
+            background-color: #3a63cc;
+        }
+        
+        /* Loading indicator */
+        .loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-family: sans-serif;
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid #4a7eff;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <div class="loading-indicator">
+            <div class="loading-spinner"></div>
+            <p>Loading Excalidraw...</p>
+        </div>
+    </div>
+    <script>
+        const root = document.getElementById('root');
+        
+        // Function to handle messages from parent window
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'EXCALIDRAW_SAVE') {
+                // Return elements to parent
+                if (excalidrawRef && typeof excalidrawRef.getSceneElements === 'function') {
+                    const elements = excalidrawRef.getSceneElements();
+                    const appState = excalidrawRef.getAppState();
+                    window.parent.postMessage({
+                        type: 'EXCALIDRAW_ELEMENTS',
+                        elements: elements,
+                        appState: appState
+                    }, '*');
+                }
+            } else if (event.data && event.data.type === 'EXCALIDRAW_LOAD') {
+                // Load elements from parent
+                if (excalidrawRef && typeof excalidrawRef.updateScene === 'function') {
+                    excalidrawRef.updateScene({
+                        elements: event.data.elements || [], 
+                        appState: event.data.appState || {}
+                    });
+                } else {
+                    // Store data for when Excalidraw becomes ready
+                    pendingData = event.data;
+                }
+            } else if (event.data && event.data.type === 'EXCALIDRAW_EXPORT_PNG') {
+                exportToPng();
+            } else if (event.data && event.data.type === 'EXCALIDRAW_EXPORT_SVG') {
+                exportToSvg();
+            } else if (event.data && event.data.type === 'EXCALIDRAW_EXPORT_JSON') {
+                exportToJson();
+            } else if (event.data && event.data.type === 'EXCALIDRAW_CLEAR') {
+                clearCanvas();
+            }
+        });
+
+        // Store reference to excalidraw API
+        let excalidrawRef = null;
+        // Store pending data to load when Excalidraw is ready
+        let pendingData = null;
+        // Flag to track if we've notified the parent that we're ready
+        let readyNotified = false;
+
+        // Function to export as PNG
+        async function exportToPng() {
+            if (!excalidrawRef) return;
+            
+            try {
+                const blob = await window.ExcalidrawLib.exportToBlob({
+                    elements: excalidrawRef.getSceneElements(),
+                    appState: {
+                        ...excalidrawRef.getAppState(),
+                        exportWithDarkMode: excalidrawRef.getAppState().theme === "dark",
+                    },
+                    mimeType: "image/png",
+                    exportPadding: 10
+                });
+                
+                // Create and download using FileSaver
+                window.saveAs(blob, `excalidraw-${Date.now()}.png`);
+            } catch (error) {
+                console.error("Error exporting PNG:", error);
+            }
+        }
+        
+        // Function to export as SVG
+        async function exportToSvg() {
+            if (!excalidrawRef) return;
+            
+            try {
+                const svg = await window.ExcalidrawLib.exportToSvg({
+                    elements: excalidrawRef.getSceneElements(),
+                    appState: {
+                        ...excalidrawRef.getAppState(),
+                        exportWithDarkMode: excalidrawRef.getAppState().theme === "dark",
+                    },
+                    exportPadding: 10
+                });
+                
+                // Convert SVG to Blob
+                const svgString = new XMLSerializer().serializeToString(svg);
+                const blob = new Blob([svgString], { type: "image/svg+xml" });
+                
+                // Create and download using FileSaver
+                window.saveAs(blob, `excalidraw-${Date.now()}.svg`);
+            } catch (error) {
+                console.error("Error exporting SVG:", error);
+            }
+        }
+        
+        // Function to export as JSON
+        function exportToJson() {
+            if (!excalidrawRef) return;
+            
+            try {
+                const elements = excalidrawRef.getSceneElements();
+                const appState = excalidrawRef.getAppState();
+                
+                const jsonString = JSON.stringify({
+                    type: "excalidraw",
+                    version: 2,
+                    source: "CollabLearn",
+                    elements: elements,
+                    appState: appState
+                }, null, 2);
+                
+                const blob = new Blob([jsonString], { type: "application/json" });
+                window.saveAs(blob, `excalidraw-${Date.now()}.excalidraw`);
+            } catch (error) {
+                console.error("Error exporting JSON:", error);
+            }
+        }
+        
+        // Function to clear canvas
+        function clearCanvas() {
+            if (!excalidrawRef) return;
+            excalidrawRef.resetScene();
+        }
+
+        // Function to notify parent that Excalidraw is ready
+        function notifyReady() {
+            if (readyNotified) return;
+            
+            readyNotified = true;
+            console.log("Notifying parent that Excalidraw is ready");
+            window.parent.postMessage({
+                type: 'EXCALIDRAW_READY'
+            }, '*');
+
+            // Apply any pending data
+            if (pendingData && excalidrawRef) {
+                setTimeout(() => {
+                    excalidrawRef.updateScene({
+                        elements: pendingData.elements || [],
+                        appState: pendingData.appState || {}
+                    });
+                    pendingData = null;
+                }, 100);
+            }
+        }
+
+        // Check script loading status
+        let scriptsLoaded = {
+            react: false,
+            reactDom: false,
+            excalidraw: false,
+            fileSaver: false
+        };
+
+        function checkAllScriptsLoaded() {
+            return Object.values(scriptsLoaded).every(loaded => loaded);
+        }
+
+        // Add script load listeners
+        document.querySelector('script[src*="react.production"]').addEventListener('load', function() {
+            console.log("React loaded");
+            scriptsLoaded.react = true;
+            if (checkAllScriptsLoaded()) initExcalidraw();
+        });
+
+        document.querySelector('script[src*="react-dom"]').addEventListener('load', function() {
+            console.log("ReactDOM loaded");
+            scriptsLoaded.reactDom = true;
+            if (checkAllScriptsLoaded()) initExcalidraw();
+        });
+
+        document.querySelector('script[src*="excalidraw.production"]').addEventListener('load', function() {
+            console.log("Excalidraw loaded");
+            scriptsLoaded.excalidraw = true;
+            if (checkAllScriptsLoaded()) initExcalidraw();
+        });
+
+        document.querySelector('script[src*="FileSaver"]').addEventListener('load', function() {
+            console.log("FileSaver loaded");
+            scriptsLoaded.fileSaver = true;
+            if (checkAllScriptsLoaded()) initExcalidraw();
+        });
+
+        // Function to initialize Excalidraw
+        function initExcalidraw() {
+            console.log("Initializing Excalidraw");
+            
+            // Make sure the libraries are loaded
+            if (!window.React || !window.ReactDOM || !window.ExcalidrawLib) {
+                console.log("Libraries not ready yet, waiting...");
+                setTimeout(initExcalidraw, 100);
+                return;
+            }
+
+            try {
+                // Initialize Excalidraw
+                const App = () => {
+                    const excalidrawRef_local = React.useRef(null);
+                    
+                    React.useEffect(() => {
+                        // Store the ref for global access and notify when ready
+                        const checkRefInterval = setInterval(() => {
+                            if (excalidrawRef_local.current) {
+                                console.log("Excalidraw ref is ready");
+                                excalidrawRef = excalidrawRef_local.current;
+                                notifyReady();
+                                clearInterval(checkRefInterval);
+                            }
+                        }, 100);
+                        
+                        // Clean up interval
+                        return () => clearInterval(checkRefInterval);
+                    }, []);
+                    
+                    const onChange = (elements, appState) => {
+                        // Send updates to parent (throttled)
+                        if (sendUpdateTimer) clearTimeout(sendUpdateTimer);
+                        sendUpdateTimer = setTimeout(() => {
+                            window.parent.postMessage({
+                                type: 'EXCALIDRAW_UPDATE',
+                                elements: elements,
+                                appState: appState
+                            }, '*');
+                        }, 500);
+                    };
+                    
+                    let sendUpdateTimer = null;
+                    
+                    // UI Components
+                    const renderTopRightUI = () => {
+                        return React.createElement(
+                            'div',
+                            { style: { display: 'flex', gap: '8px' } },
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'excalidraw-custom-button',
+                                    onClick: exportToPng
+                                },
+                                'PNG'
+                            ),
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'excalidraw-custom-button',
+                                    onClick: exportToSvg
+                                },
+                                'SVG'
+                            ),
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'excalidraw-custom-button',
+                                    onClick: exportToJson
+                                },
+                                'Save'
+                            ),
+                            React.createElement(
+                                'input',
+                                {
+                                    type: 'file',
+                                    id: 'excalidraw-file',
+                                    style: { display: 'none' },
+                                    accept: '.json,.excalidraw',
+                                    onChange: (event) => {
+                                        const file = event.target.files[0];
+                                        if (file) {
+                                            const reader = new FileReader();
+                                            reader.onload = (e) => {
+                                                try {
+                                                    const jsonData = JSON.parse(e.target.result);
+                                                    if (jsonData.elements) {
+                                                        excalidrawRef.updateScene({
+                                                            elements: jsonData.elements,
+                                                            appState: jsonData.appState || {}
+                                                        });
+                                                    }
+                                                } catch (err) {
+                                                    console.error("Error parsing Excalidraw file:", err);
+                                                }
+                                            };
+                                            reader.readAsText(file);
+                                        }
+                                        // Reset input
+                                        event.target.value = null;
+                                    }
+                                }
+                            ),
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'excalidraw-custom-button',
+                                    onClick: () => {
+                                        document.getElementById('excalidraw-file').click();
+                                    }
+                                },
+                                'Open'
+                            )
+                        );
+                    };
+                    
+                    return React.createElement(
+                        'div',
+                        { className: 'excalidraw-wrapper' },
+                        React.createElement(window.ExcalidrawLib.Excalidraw, {
+                            ref: excalidrawRef_local,
+                            onChange: onChange,
+                            initialData: {
+                                appState: {
+                                    theme: 'dark',
+                                    viewBackgroundColor: '#1e1e1e'
+                                }
+                            },
+                            theme: 'dark',
+                            name: 'CollabLearn Whiteboard',
+                            renderTopRightUI: renderTopRightUI,
+                            UIOptions: {
+                                canvasActions: {
+                                    loadScene: true,
+                                    export: true,
+                                    saveAsImage: true,
+                                    theme: true,
+                                    gridMode: true
+                                }
+                            }
+                        })
+                    );
+                };
+
+                // Remove loading indicator
+                while (root.firstChild) {
+                    root.removeChild(root.firstChild);
+                }
+
+                // Render the app
+                const domContainer = document.querySelector('#root');
+                ReactDOM.render(React.createElement(App), domContainer);
+                
+                console.log("Excalidraw component rendered");
+            } catch (error) {
+                console.error("Error initializing Excalidraw:", error);
+                // Try again after a short delay
+                setTimeout(initExcalidraw, 500);
+            }
+        }
+
+        // Fallback initialization in case the event listeners don't work
+        setTimeout(() => {
+            if (!readyNotified) {
+                console.log("Fallback initialization triggered");
+                initExcalidraw();
+            }
+        }, 2000);
+    </script>
+</body>
+</html> 

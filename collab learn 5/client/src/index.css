@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-50 text-gray-900;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* Custom styles */
+.editor-container {
+  @apply w-full h-full min-h-[500px] border border-gray-300 rounded-md overflow-hidden;
+}
+
+.chat-container {
+  @apply bg-white p-4 rounded-md shadow-md h-full flex flex-col;
+}
+
+.chat-messages {
+  @apply flex-1 overflow-y-auto mb-4 space-y-2;
+}
+
+.message {
+  @apply p-2 rounded-md max-w-[80%];
+}
+
+.message-sent {
+  @apply bg-primary text-white ml-auto;
+}
+
+.message-received {
+  @apply bg-gray-200 text-gray-800;
+}
